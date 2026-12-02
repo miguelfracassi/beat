@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Beat Stadium</title><link rel=stylesheet href=/style.css><div class=wrap><div class=top><a class=pill href=/beatstadium>Voltar</a><img src=/assets/beat.png alt=beat><a class=pill>i</a></div><h1>Informações</h1><p class=sub id=dt></p>
+<form id=f><div class=kick>Anfitrião</div>
+<label>Nome do Anfitrião</label><input name=nomeAnfitriao required><label>Roblox do Anfitrião</label><input name=robloxAnfitriao required>
+<label>E-mail do Anfitrião</label><input type=email name=email required><label>Instagram do Anfitrião</label><input name=instaAnfitriao required><label>Discord</label><input name=discord required>
+<div class=kick>Informações do Evento</div>
+<label>Nome do Evento</label><input name=nomeEvento required><label>Descrição do Evento</label><textarea name=descricao rows=4 required></textarea>
+<label>Lineup</label><textarea name=lineup rows=3 required></textarea><label>Logotipo do Evento (link da imagem)</label><input type=url name=logo required>
+<label>Banner do Evento (link da imagem)</label><input type=url name=banner required><label>Instagram do Evento (Opcional)</label><input name=instaEvento>
+<div class=kick>Informações do Telão</div>
+<label>Imagens do telão (um link por linha)</label><textarea name=telas rows=4></textarea>
+<p class=note>3 telões grátis. Depois, R$ 0,50 por imagem. <b id=pr></b></p>
+<div id=tel hidden><label>Telefone (para pagamento)</label><input name=telefone inputmode=tel placeholder="(19) 99999-9999"></div>
+<div class=err id=er></div><button class=btn>Continuar</button></form></div><script src=/app.js></script><script>info()</script>
