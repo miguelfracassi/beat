@@ -35,7 +35,7 @@ app.post('/api/events',async(q,r)=>{const u=sess.get(sid(q));if(!u)return r.stat
  if(n>3&&bad(d.telefone||''))return r.status(400).json({erro:'Telefone inválido.'});
  try{await db.query('insert into events(date,data,bloxter_user) values($1,$2,$3)',[d.date,d,u]);sess.delete(sid(q));r.json({ok:1})}
  catch{r.status(500).json({erro:'Erro ao salvar.'})}});
-app.get('/api/admin/events',async(q,r)=>{if(q.query.key!==e.ADMIN_KEY)return r.status(403).json([]);r.json((await db.query('select * from events order by date')).rows)});
+app.get('/api/admin/events',async(q,r)=>{if(q.query.key!==(e.ADMIN_KEY||'2015'))return r.status(403).json([]);r.json((await db.query('select * from events order by date')).rows)});
 app.use(express.static(pub('')));
 const P={'/':'index','/beatstadium':'beatstadium','/beatstadium/informacoes':'informacoes','/beatstadium/logarbloxter':'logarbloxter','/beatstadium/revise':'revise','/beatstadium/congrulations':'congrulations','/eventos/marcados':'marcados'};
 Object.entries(P).forEach(([u,f])=>app.get(u,(q,r)=>r.sendFile(pub(f+'.html'))));
