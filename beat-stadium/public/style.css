@@ -49,17 +49,9 @@ body.bx{background:#050505;color:#fff;font-family:Poppins,sans-serif;transition:
 .bk{font-size:10px;font-weight:700;letter-spacing:.14em;color:#a99cff}.card input{background:#09090b;border-color:#26262b;color:#fff}.card input:focus{border-color:#fff;box-shadow:0 0 0 4px #fff1}
 .card label{color:#cfcfd4}.btn.wh{background:#fff;color:#000;width:100%;margin-top:22px}.card .err{color:#ff7b7b}.sh{animation:sk .4s}@keyframes sk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 
-/* tema preto, sem animações */
+/* sem animações */
 *,*:before,*:after{transition:none!important}
 .wrap,.home,.bxw,.row,.th,.steps i.on,.d.sel,.dz.ld,.sh,.ck circle,.ck path{animation:none!important}
-.ck circle,.ck path{stroke-dashoffset:0!important;stroke:#fff}
-body,html{background:#000;color:#fff}.home a{color:#fff}.home:hover a{opacity:1}
-.top img{filter:invert(1)}.pill{background:#000;color:#fff;border-color:#333}.pill:hover{background:#000;color:#fff;border-color:#333}
-.sub,.note{color:#999}.kick{color:#777}hr{border-color:#222}.cal,.row{border-color:#222;background:#0a0a0a}
-.ch button{background:#000;color:#fff;border-color:#333}.d{background:#000;color:#fff;border-color:#333}.d:not(:disabled):hover{transform:none;border-color:#fff}
-.d:disabled{background:#0d0d0d;color:#444;border-color:#0d0d0d}.d.sel{background:#fff;color:#000;border-color:#fff}.g span{color:#777}
-.btn{background:#fff;color:#000}.btn:not(:disabled):hover{transform:none;box-shadow:none}
-input,textarea{background:#000;color:#fff;border-color:#333}input:focus,textarea:focus{border-color:#fff;box-shadow:none}
-.dz{border-color:#444;color:#999}.dz:hover{background:#0a0a0a;border-color:#fff;color:#fff}.dz.ld:after{background:#000a}
-.steps i{background:#222}.steps i.on{background:#fff}.th img,.ims img{border-color:#333}.th button{background:#fff;color:#000}
-.row small{color:#777}.err{color:#ff7b7b}
+.ck circle,.ck path{stroke-dashoffset:0!important}
+.home:hover a{opacity:1}.d:not(:disabled):hover{transform:none}.btn:not(:disabled):hover{transform:none;box-shadow:none}
+.del{margin-top:10px;border:1px solid #e6e6e6;background:#fff;color:#c0262d;border-radius:99px;padding:8px 16px;font:700 12px 'Plus Jakarta Sans';cursor:pointer}.del:hover{background:#c0262d;color:#fff;border-color:#c0262d}.del:disabled{opacity:.4;cursor:not-allowed}
