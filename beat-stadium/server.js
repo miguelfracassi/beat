@@ -1,0 +1,28 @@
+const express=require('express'),crypto=require('crypto'),path=require('path'),{Pool}=require('pg');
+const e=process.env,app=express(),pub=p=>path.join(__dirname,'public',p);
+const db=new Pool({connectionString:e.DATABASE_URL,ssl:{rejectUnauthorized:false}});
+db.query(`create table if not exists events(id serial primary key,date text not null,data jsonb not null,bloxter_user jsonb,created_at timestamptz default now())`).catch(console.error);
+const sess=new Map(),pkce=new Map(),b64=b=>b.toString('base64url');
+const BASE=e.BASE_URL||'http://localhost:3000',cb=BASE+'/auth/bloxter/callback';
+const sid=r=>(r.headers.cookie||'').match(/sid=([\w-]+)/)?.[1];
+app.use(express.json({limit:'200kb'}));
+app.get('/auth/bloxter/start',(q,r)=>{const v=b64(crypto.randomBytes(48)),s=b64(crypto.randomBytes(16));pkce.set(s,v);
+ const u=new URL(e.BLOXTER_AUTH_URL||'https://bloxter.sbs/oauth/authorize');
+ Object.entries({response_type:'code',client_id:e.BLOXTER_CLIENT_ID,redirect_uri:cb,scope:'profile email',state:s,code_challenge:b64(crypto.createHash('sha256').update(v).digest()),code_challenge_method:'S256'}).forEach(([k,x])=>u.searchParams.set(k,x));r.redirect(u)});
+app.get('/auth/bloxter/callback',async(q,r)=>{try{const v=pkce.get(q.query.state);if(!v||!q.query.code)throw 0;pkce.delete(q.query.state);
+ const t=await(await fetch(e.BLOXTER_TOKEN_URL||'https://bloxter.sbs/api/oauth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',code:q.query.code,redirect_uri:cb,client_id:e.BLOXTER_CLIENT_ID,client_secret:e.BLOXTER_CLIENT_SECRET,code_verifier:v})})).json();
+ const user=await(await fetch(e.BLOXTER_USERINFO_URL||'https://bloxter.sbs/api/userinfo',{headers:{Authorization:'Bearer '+t.access_token}})).json();
+ const id=b64(crypto.randomBytes(24));sess.set(id,user);r.setHeader('Set-Cookie',`sid=${id}; HttpOnly; Path=/; SameSite=Lax`);r.redirect('/beatstadium/revise')}catch{r.redirect('/beatstadium/logarbloxter?erro=1')}});
+app.get('/api/me',(q,r)=>{const u=sess.get(sid(q));u?r.json(u):r.status(401).json({})});
+app.get('/api/booked',async(q,r)=>{const x=await db.query('select date from events');r.json(x.rows.map(a=>a.date))});
+const bad=p=>{const d=p.replace(/\D/g,'');return d.length<10||d.length>13||new Set(d).size<4};
+app.post('/api/events',async(q,r)=>{const u=sess.get(sid(q));if(!u)return r.status(401).json({erro:'Faça login na Bloxter.'});
+ const d=q.body,n=(d.telas||[]).length;if(!d.date||!d.nomeEvento||!d.email)return r.status(400).json({erro:'Dados incompletos.'});
+ if(n>3&&bad(d.telefone||''))return r.status(400).json({erro:'Telefone inválido.'});
+ try{await db.query('insert into events(date,data,bloxter_user) values($1,$2,$3)',[d.date,d,u]);sess.delete(sid(q));r.json({ok:1})}
+ catch{r.status(500).json({erro:'Erro ao salvar.'})}});
+app.get('/api/admin/events',async(q,r)=>{if(q.query.key!==e.ADMIN_KEY)return r.status(403).json([]);r.json((await db.query('select * from events order by date')).rows)});
+app.use(express.static(pub('')));
+const P={'/':'index','/beatstadium':'beatstadium','/beatstadium/informacoes':'informacoes','/beatstadium/logarbloxter':'logarbloxter','/beatstadium/revise':'revise','/beatstadium/congrulations':'congrulations','/eventos/marcados':'marcados'};
+Object.entries(P).forEach(([u,f])=>app.get(u,(q,r)=>r.sendFile(pub(f+'.html'))));
+app.listen(e.PORT||3000,()=>console.log('http://localhost:3000'));
