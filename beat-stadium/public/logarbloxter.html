@@ -1,4 +1,12 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Beat Stadium</title><link rel=stylesheet href=/style.css><div class=wrap><div class=top><a class=pill href=/beatstadium/informacoes>Voltar</a><img src=/assets/beat.png alt=beat><a class=pill>i</a></div><div class=c><img class=logo src=/assets/b.png alt=Bloxter><h1 style="margin-top:10px">Logue com sua conta da Bloxter</h1>
-<p class=sub>Você será levado à Bloxter para entrar com e-mail e senha com segurança.</p>
-<div class=err id=er></div><a class=btn href=/auth/bloxter/start>Entrar com a Bloxter</a></div></div>
-<script>if(location.search.includes('erro'))document.getElementById('er').textContent='Não foi possível entrar. Tente novamente.'</script>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Entrar na Bloxter · Beat Stadium</title>
+<link rel=stylesheet href=/style.css><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel=stylesheet>
+<body class=bx><div class=bxw><a class="pill dk" href=/beatstadium/informacoes>Voltar</a>
+<div class=steps><i class=on></i><i class=on></i><i class=on></i><i></i></div>
+<svg class=bl viewBox="0 0 500 500"><defs><mask id=m><path class=dr pathLength=1 d="M148 348C140 250 175 130 255 115C330 105 350 175 300 205C255 232 195 250 195 270C195 295 270 270 310 230C350 215 385 255 375 300C360 360 275 395 200 350L185 340" fill=none stroke=#fff stroke-width=54 stroke-linecap=round /></mask></defs>
+<image href=/assets/b.png width=500 height=500 mask=url(#m) style="filter:invert(1)"/></svg>
+<form id=f class=card><span class=bk>BLOXTER</span><h1>Entrar na sua conta</h1><p>Use sua conta da Bloxter para confirmar o evento.</p>
+<label>E-mail ou usuário</label><input type=text name=identifier autocomplete=username required><label>Senha</label><input type=password name=password autocomplete=current-password required>
+<div class=err id=er></div><button class="btn wh" id=b><span>Entrar</span></button></form></div>
+<script>f.onsubmit=async e=>{e.preventDefault();er.textContent='';b.classList.add('ld');b.disabled=true;
+const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+if(r.ok){document.body.classList.add('out');setTimeout(()=>location='/beatstadium/revise',350)}else{er.textContent=(await r.json().catch(()=>({}))).erro||'Erro ao entrar.';f.classList.remove('sh');void f.offsetWidth;f.classList.add('sh');b.classList.remove('ld');b.disabled=false}}</script>

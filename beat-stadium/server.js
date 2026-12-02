@@ -1,11 +1,25 @@
 const express=require('express'),crypto=require('crypto'),path=require('path'),{Pool}=require('pg');
 const e=process.env,app=express(),pub=p=>path.join(__dirname,'public',p);
 const db=new Pool({connectionString:e.DATABASE_URL,ssl:{rejectUnauthorized:false}});
+db.query('create table if not exists uploads(id text primary key,mime text,data bytea)').catch(console.error);
 db.query(`create table if not exists events(id serial primary key,date text not null,data jsonb not null,bloxter_user jsonb,created_at timestamptz default now())`).catch(console.error);
 const sess=new Map(),pkce=new Map(),b64=b=>b.toString('base64url');
 const BASE=e.BASE_URL||'http://localhost:3000',cb=BASE+'/auth/bloxter/callback';
 const sid=r=>(r.headers.cookie||'').match(/sid=([\w-]+)/)?.[1];
 app.use(express.json({limit:'200kb'}));
+
+const tries=new Map();
+app.post('/api/login',async(q,r)=>{const ip=q.ip,t=(tries.get(ip)||[]).filter(x=>Date.now()-x<6e5);if(t.length>=8)return r.status(429).json({erro:'Muitas tentativas. Aguarde alguns minutos.'});tries.set(ip,[...t,Date.now()]);
+ const{identifier,password}=q.body||{};if(!identifier||!password)return r.status(400).json({erro:'Preencha e-mail ou usuário e a senha.'});
+ try{const x=await fetch(e.BLOXTER_LOGIN_URL||'https://bloxter.sbs/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier,password})});
+  const j=await x.json().catch(()=>({}));if(!x.ok)return r.status(401).json({erro:j.error||j.message||'E-mail ou senha incorretos.'});
+  const tk=j.token||j.access_token||j.session;let user=j.user;
+  if(!user&&tk)user=await(await fetch(e.BLOXTER_USERINFO_URL||'https://bloxter.sbs/api/userinfo',{headers:{Authorization:'Bearer '+tk}})).json().catch(()=>null);
+  const id=b64(crypto.randomBytes(24));sess.set(id,user&&(user.username||user.name)?user:{username:identifier});r.setHeader('Set-Cookie',`sid=${id}; HttpOnly; Path=/; SameSite=Lax`);r.json({ok:1})}
+ catch{r.status(502).json({erro:'Não foi possível falar com a Bloxter.'})}});
+app.post('/api/upload',express.raw({type:'image/*',limit:'4mb'}),async(q,r)=>{if(!Buffer.isBuffer(q.body)||!q.body.length)return r.status(400).json({erro:'Arquivo inválido.'});
+ const id=b64(crypto.randomBytes(12));await db.query('insert into uploads values($1,$2,$3)',[id,q.headers['content-type'],q.body]);r.json({url:'/u/'+id})});
+app.get('/u/:id',async(q,r)=>{const x=await db.query('select * from uploads where id=$1',[q.params.id]);if(!x.rows[0])return r.sendStatus(404);r.type(x.rows[0].mime).set('Cache-Control','public,max-age=31536000').send(x.rows[0].data)});
 app.get('/auth/bloxter/start',(q,r)=>{const v=b64(crypto.randomBytes(48)),s=b64(crypto.randomBytes(16));pkce.set(s,v);
  const u=new URL(e.BLOXTER_AUTH_URL||'https://bloxter.sbs/oauth/authorize');
  Object.entries({response_type:'code',client_id:e.BLOXTER_CLIENT_ID,redirect_uri:cb,scope:'profile email',state:s,code_challenge:b64(crypto.createHash('sha256').update(v).digest()),code_challenge_method:'S256'}).forEach(([k,x])=>u.searchParams.set(k,x));r.redirect(u)});

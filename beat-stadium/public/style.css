@@ -24,3 +24,27 @@ input,textarea{width:100%;border:1px solid #e6e6e6;border-radius:16px;padding:14
 .logo{height:140px;margin:50px auto 10px;display:block;animation:f 2.6s ease-in-out infinite}
 @keyframes f{0%{clip-path:inset(0 100% 0 0);transform:scale(.9);opacity:.2}55%{clip-path:inset(0 0 0 0);transform:scale(1);opacity:1}85%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
 .c{text-align:center}
+
+.wrap,.home,.bxw{animation:in .6s cubic-bezier(.2,.7,.2,1) both}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.home a{transition:transform .3s,opacity .3s}.home:hover a{opacity:.45}.home a:hover{opacity:1;transform:translateX(8px)}
+.pill{transition:.2s}.pill:hover{background:#000;color:#fff;border-color:#000}
+.d{transition:transform .15s,background .15s,color .15s}.d:not(:disabled):hover{transform:scale(1.08);border-color:#000}.d.sel{animation:pop .25s}@keyframes pop{50%{transform:scale(1.15)}}
+.btn{transition:transform .2s,box-shadow .2s,opacity .2s}.btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 24px #0003}
+.btn.ld{pointer-events:none;color:transparent;position:relative}.btn.ld:after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}.btn.wh.ld:after{border-color:#0004;border-top-color:#000}@keyframes sp{to{transform:rotate(360deg)}}
+.steps{display:flex;gap:6px;margin:30px 0 0}.steps i{height:3px;flex:1;border-radius:9px;background:#eee}.steps i.on{background:#000;animation:grow .6s both;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}
+.row,.th{animation:in .5s both}.ims{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.ims img{max-height:90px;border-radius:10px;border:1px solid #eee}
+input,textarea{transition:border-color .2s,box-shadow .2s}input:focus,textarea:focus{box-shadow:0 0 0 4px #0001}
+.dz{position:relative;display:flex;align-items:center;justify-content:center;height:120px;width:120px;border:1.5px dashed #cfcfcf;border-radius:20px;cursor:pointer;margin:0;overflow:hidden;transition:.2s;color:#777;font-size:12px;font-weight:600;text-align:center;padding:8px}
+.dz.wide{width:100%;height:150px}.dz.mini{width:auto;height:46px;padding:0 20px;display:inline-flex;border-radius:99px}.dz:hover{border-color:#000;color:#000;background:#fafafa}
+.dz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:.3s}.dz.has img{opacity:1}.dz.has span{opacity:0}.dz.ld:after{content:"";position:absolute;inset:0;background:#fffa}
+.dz.ld{animation:pu 1s infinite}@keyframes pu{50%{border-color:#0A21A6}}
+.tl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.th{position:relative;width:84px;height:84px}.th img{width:100%;height:100%;object-fit:cover;border-radius:14px;border:1px solid #eee}
+.th button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#000;color:#fff;cursor:pointer;font-size:13px}
+.ck{width:84px;margin:70px auto 0;display:block}.ck circle{fill:none;stroke:#0A21A6;stroke-width:2;stroke-dasharray:151;stroke-dashoffset:151;animation:dw .8s forwards}.ck path{fill:none;stroke:#0A21A6;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:dw .5s .7s forwards}@keyframes dw{to{stroke-dashoffset:0}}
+body.bx{background:#050505;color:#fff;font-family:Poppins,sans-serif;transition:opacity .35s}body.out{opacity:0}
+.bxw{max-width:420px;margin:0 auto;padding:30px 20px 60px}.pill.dk{background:#111;color:#fff;border-color:#222;display:inline-block}.bx .steps i{background:#222}.bx .steps i.on{background:#fff}
+.bl{width:150px;display:block;margin:20px auto 0;animation:gl 3.8s ease-in-out infinite;filter:drop-shadow(0 0 22px #fff3)}.dr{stroke-dasharray:1;animation:dd 3.8s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes dd{0%{stroke-dashoffset:1}50%,100%{stroke-dashoffset:0}}@keyframes gl{0%,72%{opacity:1}90%,100%{opacity:0}}
+.card{background:#0e0e10;border:1px solid #222;border-radius:24px;padding:28px;margin-top:10px}.card h1{font-size:24px;letter-spacing:-.03em;margin:10px 0 6px}.card p{color:#8b8b92;font-size:13px;margin:0 0 8px}
+.bk{font-size:10px;font-weight:700;letter-spacing:.14em;color:#a99cff}.card input{background:#09090b;border-color:#26262b;color:#fff}.card input:focus{border-color:#fff;box-shadow:0 0 0 4px #fff1}
+.card label{color:#cfcfd4}.btn.wh{background:#fff;color:#000;width:100%;margin-top:22px}.card .err{color:#ff7b7b}.sh{animation:sk .4s}@keyframes sk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
