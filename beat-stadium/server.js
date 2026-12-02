@@ -2,7 +2,7 @@ const express=require('express'),crypto=require('crypto'),path=require('path'),{
 const e=process.env,app=express(),pub=p=>path.join(__dirname,'public',p);
 const db=new Pool({connectionString:e.DATABASE_URL,ssl:{rejectUnauthorized:false}});
 db.query('create table if not exists uploads(id text primary key,mime text,data bytea)').catch(console.error);
-db.query(`create table if not exists events(id serial primary key,date text not null,data jsonb not null,bloxter_user jsonb,created_at timestamptz default now())`).catch(console.error);
+db.query(`create table if not exists events(id serial primary key,date text not null,data jsonb not null,bloxter_user jsonb,created_at timestamptz default now())`).then(()=>db.query("alter table events add column if not exists venue text not null default 'stadium'")).catch(console.error);
 const sess=new Map(),pkce=new Map(),b64=b=>b.toString('base64url');
 const BASE=e.BASE_URL||'http://localhost:3000',cb=BASE+'/auth/bloxter/callback';
 const sid=r=>(r.headers.cookie||'').match(/sid=([\w-]+)/)?.[1];
@@ -28,18 +28,23 @@ app.get('/auth/bloxter/callback',async(q,r)=>{try{const v=pkce.get(q.query.state
  const user=await(await fetch(e.BLOXTER_USERINFO_URL||'https://bloxter.sbs/api/userinfo',{headers:{Authorization:'Bearer '+t.access_token}})).json();
  const id=b64(crypto.randomBytes(24));sess.set(id,user);r.setHeader('Set-Cookie',`sid=${id}; HttpOnly; Path=/; SameSite=Lax`);r.redirect('/beatstadium/revise')}catch{r.redirect('/beatstadium/logarbloxter?erro=1')}});
 app.get('/api/me',(q,r)=>{const u=sess.get(sid(q));u?r.json(u):r.status(401).json({})});
-app.get('/api/booked',async(q,r)=>{const x=await db.query('select date from events');r.json(x.rows.map(a=>a.date))});
+const vn=v=>v=='arena'?'arena':'stadium';
+app.get('/api/booked',async(q,r)=>{const x=await db.query('select date from events where venue=$1',[vn(q.query.venue)]);r.json(x.rows.map(a=>a.date))});
 const bad=p=>{const d=p.replace(/\D/g,'');return d.length<10||d.length>13||new Set(d).size<4};
 app.post('/api/events',async(q,r)=>{const u=sess.get(sid(q));if(!u)return r.status(401).json({erro:'Faça login na Bloxter.'});
  const d=q.body,n=(d.telas||[]).length;if(!d.date||!d.nomeEvento||!d.email)return r.status(400).json({erro:'Dados incompletos.'});
  if(n>3&&bad(d.telefone||''))return r.status(400).json({erro:'Telefone inválido.'});
- try{await db.query('insert into events(date,data,bloxter_user) values($1,$2,$3)',[d.date,d,u]);sess.delete(sid(q));r.json({ok:1})}
+ const v=vn(d.venue);
+ try{if((await db.query('select 1 from events where date=$1 and venue=$2',[d.date,v])).rowCount)return r.status(409).json({erro:'Essa data já foi reservada.'});
+  await db.query('insert into events(date,data,bloxter_user,venue) values($1,$2,$3,$4)',[d.date,d,u,v]);sess.delete(sid(q));r.json({ok:1})}
  catch{r.status(500).json({erro:'Erro ao salvar.'})}});
 app.get('/api/admin/events',async(q,r)=>{if(q.query.key!==(e.ADMIN_KEY||'2015'))return r.status(403).json([]);r.json((await db.query('select * from events order by date')).rows)});
 app.delete('/api/admin/events/:id',async(q,r)=>{if(q.headers['x-admin-key']!==(e.ADMIN_KEY||'2015'))return r.status(403).json({erro:'Acesso negado.'});
  const id=parseInt(q.params.id,10);if(!id)return r.status(400).json({erro:'ID inválido.'});
  try{const x=await db.query('delete from events where id=$1',[id]);r.json({ok:1,removidos:x.rowCount})}catch{r.status(500).json({erro:'Erro ao excluir.'})}});
 app.use(express.static(pub('')));
+const fs=require('fs'),arena=f=>fs.readFileSync(pub(f+'.html'),'utf8').replace(/\/beatstadium/g,'/bloxterarena').replace(/Uma arena gigante[^<]*/,'Reserve a Bloxter Arena para o seu evento.').replace(/Beat Stadium/g,'Bloxter Arena');
 const P={'/':'index','/beatstadium':'beatstadium','/beatstadium/informacoes':'informacoes','/beatstadium/logarbloxter':'logarbloxter','/beatstadium/revise':'revise','/beatstadium/congrulations':'congrulations','/eventos/marcados':'marcados'};
 Object.entries(P).forEach(([u,f])=>app.get(u,(q,r)=>r.sendFile(pub(f+'.html'))));
+Object.entries({'/bloxterarena':'beatstadium','/bloxterarena/informacoes':'informacoes','/bloxterarena/logarbloxter':'logarbloxter','/bloxterarena/revise':'revise','/bloxterarena/congrulations':'congrulations'}).forEach(([u,f])=>app.get(u,(q,r)=>r.type('html').send(arena(f))));
 app.listen(e.PORT||3000,()=>console.log('http://localhost:3000'));
